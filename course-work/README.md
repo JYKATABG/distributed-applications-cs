@@ -1,37 +1,91 @@
-# Курсова работа
+# Airport System
 
-1.	Условие\
-Да се създаде система на тема по избор, която да представлява уеб приложение, състоящо се от минимум две основни части: уебсайт и база данни.
+Full-stack web application for managing aircraft, flight schedules, seat maps and ticket bookings.
 
-2.	Задължителни изисквания за проекта\
-Уеб приложението трябва да предоставя възможност за работа с CRUD (Create, Read, Update, Delete) операции върху всеки един модел/таблица от базата данни.
-    1.	Структурата на базата от данни трябва да спазва следните правила:
-        1.	Минимум 3 свързани таблици (схемата е обвързана с тематиката на проекта Ви).
-        2.	Всяка таблица трябва да има минимум 6 колони, от които поне 4 да са с различни типове данни (int, double, long, DateTime и т.н.).
-        3.	Всяка таблица трябва да съдържа поне 1 задължително поле (първичният ключ не се зачита).
-        4.	Всяка текстова колона (ако има такава) трябва да има ограничение за максималния брой символи.
-    2.	Структурата на уебсайта трябва да следва следните правила:
-        1.	Полетата, които имат ограничения в базата данни, трябва да имат същите ограничения и в потребителския интерфейс.
-        2.	Всеки изглед, който се използва за визуализация (Read), трябва да поддържа възможност за сортиране, странициране и търсене по поне два критерия.
-        3.	Достъпът до уебсайта трябва да е защитен. Начинът на защита зависи от използвания технологичен стек (JWT token, Username & Password, basic token, сертификат и т.н.).
-        4.	Системата за защита трябва да предоставя възможност за достъп на три нива. Необходимо е да се изработи и изглед за управление на тези права, до който да имат достъп само администраторите на системата.
-            1.    Ниво 0 – Гост (нерегистриран потребител): Има достъп само до изгледите за визуализация (Read).
-            2.    Ниво 1 – Потребител (регистриран потребител): Надгражда правата на Ниво 0 и получава достъп до функциите за търсене, сортиране и странициране.
-            3.    Ниво 2 – Администратор: Надгражда Ниво 1 и получава достъп до изгледите за създаване, редакция и изтриване (Create, Update, Delete), както и пълен достъп до цялата функционалност на системата.
+- **Student:** Julian Marinov (Жулиян Маринов)
+- **Faculty No.:** 2401261078
 
-3.	Позволен технологичен стак
-    *	Сървърна част: .NET (MVC, Web Forms, API)
-    *	Език: C# (.NET Framework или .NET 9+)
-    *	Клиентска част: HTML, CSS, JavaScript, TypeScript
-    *	База данни: MS SQL, PostgreSQL, Oracle или друго хранилище за данни по избор.
+## Features
 
-5.	Допълнителна информация\
-    *	Всяко допълнение към разработката, което не е вписано като задължително условие, ще бъде оценено с бонус точки (например: качване на снимки/видеа/файлове, изработка на SPA, създаване на Unit тестове).
-    *	Всеки проект трябва да бъде качен в github.com под форк на репозиторието на курса, в папка course-work/implementations. В тази папка трябва да бъде добавен и README.md файл, в който да са записани факултетният номер на студента, името на проекта, кратко описание на проекта и инструкции за инсталация и стартиране на проекта.
+- Aircraft fleet management (create, edit, search, filter, delete)
+- Public flight schedules with search and sorting
+- Interactive cabin seat map
+- Ticket booking, check-in, seat change and cancellation
+- User profile and "My Tickets" (upcoming, past, cancelled)
+- JWT authentication with Guest, User and Admin roles
 
-6.	Примерно точкуване\
-1 точка: Създаване на база данни според изискванията.
-1 точка: Създаване на уеб приложение с CRUD операции и функционалност за търсене.
-1 точка: Реализация на сортиране и странициране.
-1 точка: Защита на уеб приложението и изглед за управление на правата.
-1 Допълнителни точки (по 0.25 всяка): За всяка реализирана допълнителна функционалност.
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | ASP.NET Core Web API, Entity Framework Core (code-first), JWT Bearer |
+| Database | PostgreSQL |
+| Frontend | React, TypeScript, Mantine, Vite |
+| Testing | Backend integration tests (`dotnet test`) |
+
+## Roles
+
+| Role | Permissions |
+|---|---|
+| Guest | Browse public flight schedules, log in, register |
+| User | Book tickets, view occupied seats, check in, change seat, cancel, edit profile |
+| Admin | Full management of aircraft, flight schedules and tickets |
+
+## Configuration
+
+**Backend** (`appsettings.json`, `appsettings.Development.json` or environment variables):
+
+```json
+{
+  "ConnectionStrings": { "DefaultConnection": "Host=...;Port=5432;Database=...;Username=...;Password=..." },
+  "Jwt": { "Key": "<secret>", "Issuer": "<issuer>", "Audience": "<audience>" }
+}
+```
+
+**Frontend** (`.env` / `.env.local`):
+
+```env
+VITE_API_URL=http://localhost:5027
+```
+
+## Getting Started
+
+```bash
+# Backend (http://localhost:5027)
+cd course-work/Implementations/airport-system/<backend-folder>
+dotnet restore
+dotnet ef database update
+dotnet run
+
+# Frontend (http://localhost:5173)
+cd course-work/Implementations/airport-system/<frontend-folder>
+npm install
+npm run dev
+```
+
+## Tests
+
+```bash
+dotnet test
+dotnet test --filter "FullyQualifiedName~<TestClassOrMethod>"
+```
+
+## API Overview
+
+Authenticated requests use `Authorization: Bearer <token>`. Endpoints marked (Admin) require the Admin role.
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /api/Auth/register`, `POST /api/Auth/login` |
+| Profile | `GET` / `PUT` current user (`fullName`, `profilePicture`, `phoneNumber`, `address`) |
+| Aircraft | `GET /api/Aircraft` (pagination, search, `isAirWorthy`, sorting), `GET /{id}`, `POST` (Admin), `PUT`/`PATCH /{id}` (Admin), `DELETE /{id}` (Admin) |
+| Flight Schedule | `GET /api/FlightSchedule` (filter by flight number/airports, sorting), `GET /{id}`, `POST` (Admin), `PUT`/`PATCH /{id}` (Admin), `DELETE /{id}` (Admin) |
+| Tickets | `GET /api/Ticket`, `GET /api/Ticket/occupied-seats?flightScheduleId={id}`, `POST`, `PATCH /{id}` (new seat or check-in), `DELETE /{id}` |
+
+## Main Views
+
+- **AuthPage** – sign-in and registration
+- **Public Flights** – search, sort, seat selection and booking
+- **AircraftsPage** – aircraft table with filters, pagination and CRUD
+- **AdminFlightSeatsModal** – read-only cabin occupancy per flight
+- **UserProfilePage + MyTicketsSection** – profile editing and ticket management
